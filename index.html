@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist sessione di aim</title>
+<meta name="claude:search" content="Checklist da tenere aperta accanto al gioco durante ogni sessione di aim training per Overwatch. Si spuntano i passi prima, durante e dopo l'allenamento, con la routine di scenari che cambia in base al giorno e pulsanti per aprire le playlist direttamente in Aimlabs. Una seconda scheda raccoglie i benchmark Voltaic Aimlabs con le soglie dei rank e un campo per i propri punteggi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: colonna stretta da tenere a lato schermo; due schede (Sessione, Benchmark) */
+:root{--bg:#f3f4f6;--card:#ffffff;--ink:#16181d;--muted:#5b6170;--line:#dfe2e8;--accent:#e8641b;--accent-soft:#fde9dc;--ok:#1f9d61;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101217;--card:#181b22;--ink:#e9ebf0;--muted:#99a0ae;--line:#2a2f3a;--accent:#ff8a3d;--accent-soft:#3a2416;--ok:#3ccf8e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101217;--card:#181b22;--ink:#e9ebf0;--muted:#99a0ae;--line:#2a2f3a;--accent:#ff8a3d;--accent-soft:#3a2416;--ok:#3ccf8e;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+h1,h2{font-family:var(--display);letter-spacing:.02em;text-wrap:balance;margin:0}
+.wrap{max-width:600px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;background:var(--bg);padding:6px 0 10px;z-index:2;border-bottom:1px solid var(--line)}
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:28px;text-transform:uppercase}
+.btn-ghost{font:600 13px var(--body);border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn-ghost:hover,.btn-ghost[aria-pressed="true"]{background:var(--accent-soft)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.tabs,.seg{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button,.seg button{flex:1 0 auto;font:600 13px var(--body);border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;cursor:pointer}
+.tabs button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lvl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.lvl .seg{flex:1}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+</style>
+<header class="top">
+  <div class="top-row">
+    <h1>Sessione di aim</h1>
+    <div class="actions">
+      <button class="btn-ghost" id="theme" type="button" aria-pressed="false">Tema scuro</button>
+      <button class="btn-ghost" id="reset" type="button">Nuova sessione</button>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Schede">
+    <button type="button" role="tab" id="tab-sessione" aria-controls="view-sessione">Sessione</button>
+    <button type="button" role="tab" id="tab-benchmark" aria-controls="view-benchmark">Benchmark</button>
+  </div>
+  <div class="lvl"><span>Livello</span>
+    <div class="seg" id="levelSeg" role="group" aria-label="Livello">
+      <button type="button" data-l="Novice">Novice</button>
+      <button type="button" data-l="Intermediate">Intermediate</button>
+      <button type="button" data-l="Advanced">Advanced</button>
+    </div>
+  </div>
+  <div id="progressBox">
+    <div class="bar"><span id="barFill"></span></div>
+    <div class="meta"><span id="count">0 / 0 fatti</span><span id="dayLabel"></span></div>
+  </div>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 14px 10px}
+.card h2{font-size:20px;text-transform:uppercase;display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.card h2 small{font:500 12px var(--body);color:var(--muted);text-transform:none;letter-spacing:0}
+.card.done{border-color:var(--ok)}
+.card.done h2::after{content:"✓";color:var(--ok);font-size:18px;margin-left:auto}
+ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+ul.items li{border-top:1px solid var(--line)}
+ul.items li:first-child{border-top:0}
+ul.items label{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;cursor:pointer}
+ul.items input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+ul.items .t b{font-weight:600}
+ul.items .t em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+ul.items input:checked + .t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.cues{margin:0;padding:0 0 4px 18px;display:flex;flex-direction:column;gap:4px}
+.cues li::marker{color:var(--accent)}
+</style>
+
+<main id="view-sessione" role="tabpanel" aria-labelledby="tab-sessione" style="display:flex;flex-direction:column;gap:14px">
+
+<section class="card" data-sec="prima">
+  <h2>1 · Prima <small>~10 min</small></h2>
+  <ul class="items">
+    <li><label><input type="checkbox" id="p1"><span class="t"><b>Acqua vicino e niente stanchezza estrema</b><em>Se hai dormito poco, sessione corta e leggera.</em></span></label></li>
+    <li><label><input type="checkbox" id="p2"><span class="t"><b>Postura</b><em>Schiena appoggiata, spalle rilassate, avambraccio sul tavolo, schermo all'altezza degli occhi.</em></span></label></li>
+    <li><label><input type="checkbox" id="p3"><span class="t"><b>Mobilità polsi, 5 min</b><em>Ogni esercizio 30–60 s, movimenti lenti.</em></span></label></li>
+    <li><label><input type="checkbox" id="p4"><span class="t"><b>Impostazioni uguali a ieri</b><em>Sens 25–35 cm/360, DPI 800–3200, FOV 103. Non toccarle a metà sessione.</em></span></label></li>
+    <li><label><input type="checkbox" id="p5"><span class="t"><b>Un solo obiettivo per oggi</b><em>Es. "tracking più fluido" o "non anticipare i click". Scrivilo nelle note in fondo.</em></span></label></li>
+  </ul>
+</section>
+
+<section class="card" data-sec="warm">
+  <h2>2 · Riscaldamento <small>~8 min</small></h2>
+  <ul class="items">
+    <li><label><input type="checkbox" id="w1"><span class="t"><b>Controltrack Blink</b><em>Tracking facile, a mano morbida.</em></span></label></li>
+    <li><label><input type="checkbox" id="w2"><span class="t"><b>Popshot</b><em>Click precisi, ritmo comodo.</em></span></label></li>
+    <li><label><input type="checkbox" id="w3"><span class="t"><b>Dodgeswitch</b><em>Cambio bersaglio senza fretta.</em></span></label></li>
+  </ul>
+</section>
+
+<style>
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.who .seg{flex:1 1 100%}
+.who label{flex:1 1 200px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.who select{flex:1;min-width:0;font:600 13px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 10px}
+.who select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.days{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.days button{flex:1 0 auto;min-width:40px;font:600 13px var(--body);border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 0;cursor:pointer}
+.days button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.routine-head{font-size:14px;margin:0 0 8px}
+.routine-head b{font-family:var(--display);font-size:18px;letter-spacing:.02em}
+.routine-head span{color:var(--muted)}
+.launch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.open-al{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--body);text-decoration:none;background:var(--accent);color:#fff;border-radius:18px;padding:7px 14px}
+.open-al:hover{filter:brightness(1.08)}
+.open-al::after{content:"↗";font-weight:500}
+.note{font-size:13px;color:var(--muted);margin:8px 0 2px;padding:8px 12px;background:var(--accent-soft);border-radius:14px}
+.note a{color:var(--accent)}
+</style>
+<section class="card" data-sec="routine">
+  <h2>3 · Routine del giorno <small id="routineTime"></small></h2>
+  <div class="who">
+    <div class="seg" id="roleSeg" role="group" aria-label="Ruolo">
+      <button type="button" data-r="Tank">Tank</button>
+      <button type="button" data-r="DPS">DPS</button>
+      <button type="button" data-r="Support">Support</button>
+    </div>
+    <label>Eroe <select id="hero"></select></label>
+    <label>Mira <select id="aim"></select></label>
+  </div>
+  <div class="days" id="days" role="group" aria-label="Scegli il giorno"></div>
+  <p class="routine-head" id="routineHead"></p>
+  <div class="launch" id="routineLinks"></div>
+  <ul class="items" id="routineList"></ul>
+  <p class="note" id="routineNote"></p>
+</section>
+
+<section class="card" data-sec="durante">
+  <h2>4 · Durante <small>da rileggere tra uno scenario e l'altro</small></h2>
+  <ol class="cues">
+    <li>Presa rilassata: se senti il polso rigido, fermati 30 s.</li>
+    <li>Reagisci al bersaglio, non indovinare dove andrà.</li>
+    <li>Meglio arrivare un po' corto e correggere che superare il bersaglio.</li>
+    <li>Movimento fluido prima, velocità dopo.</li>
+    <li>Guarda se il colpo è andato a segno prima di passare al bersaglio successivo.</li>
+    <li>Punteggio basso? Normale. Conta la qualità della ripetizione.</li>
+  </ol>
+</section>
+
+<section class="card" data-sec="gioco">
+  <h2>5 · In partita</h2>
+  <ul class="items">
+    <li><label><input type="checkbox" id="g1"><span class="t"><b>Massimo 1–2 h di aim trainer, poi si gioca</b><em>Il tempo in partita dovrebbe essere almeno il doppio.</em></span></label></li>
+    <li><label><input type="checkbox" id="g2"><span class="t"><b>Una partita di riscaldamento prima della ranked</b><em>Deathmatch giocato al massimo, non a caso.</em></span></label></li>
+    <li><label><input type="checkbox" id="g3"><span class="t"><b>Applica l'obiettivo di oggi in partita</b><em>Lo stesso che hai scritto al punto 1.</em></span></label></li>
+  </ul>
+</section>
+
+<section class="card" data-sec="dopo">
+  <h2>6 · Dopo <small>~10 min</small></h2>
+  <ul class="items">
+    <li><label><input type="checkbox" id="d1"><span class="t"><b>Stretching, 5 min</b><em>Polsi, avambracci, collo: 20–30 s per esercizio.</em></span></label></li>
+    <li><label><input type="checkbox" id="d2"><span class="t"><b>Segna i punteggi</b><em>Solo gli scenari principali, nelle note qui sotto.</em></span></label></li>
+    <li><label><input type="checkbox" id="d3"><span class="t"><b>Ripasso in 3 domande</b><em>Perché ho sbagliato? Cosa devo cambiare? Come lo alleno?</em></span></label></li>
+    <li><label><input type="checkbox" id="d4"><span class="t"><b>Rivedi un momento della partita</b><em>Un replay di 2–3 minuti in cui hai perso un duello.</em></span></label></li>
+  </ul>
+</section>
+
+<style>
+.notes label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.notes textarea{width:100%;min-height:110px;resize:vertical;font:14px/1.45 var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.notes textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:0}
+</style>
+<section class="card notes">
+  <h2>Note della sessione</h2>
+  <label for="notes">Obiettivo, punteggi, cosa ha funzionato. Restano salvate in questo browser.</label>
+  <textarea id="notes" placeholder="Obiettivo: tracking fluido con Sierra&#10;Blinktrack Int: 2450&#10;Popshot: 61"></textarea>
+</section>
+<p class="foot">Le spunte si azzerano da sole quando cambia il giorno, oppure con “Nuova sessione”. I pulsanti arancioni aprono la playlist in Aimlabs (serve Aimlabs installato su questo PC).</p>
+</main>
+
+<style>
+.bm-intro{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.bm-intro p{margin:0}
+.bm-intro .muted{color:var(--muted);font-size:13px}
+.bm-intro a.plain{color:var(--accent)}
+.tbl-wrap{overflow-x:auto;margin:0 -14px;padding:0 14px}
+table.bm{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;min-width:520px}
+table.bm th{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.bm th:first-child{text-align:left}
+table.bm td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.bm td:first-child{text-align:left}
+table.bm tr.cat td{font:700 14px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);text-align:left;padding-top:12px;border-bottom:0}
+table.bm .sub{display:block;font-size:11px;color:var(--muted)}
+table.bm td.hit{color:var(--ink);font-weight:600}
+table.bm td.miss{color:var(--muted)}
+table.bm input{width:68px;font:13px var(--body);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 8px;text-align:right}
+table.bm input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pill{display:inline-block;min-width:70px;text-align:center;font:600 11px var(--body);border-radius:999px;padding:3px 8px;background:var(--line);color:var(--muted)}
+.pill.r1{background:var(--accent-soft);color:var(--accent)}
+.pill.r2{background:var(--accent);color:#fff}
+.bm-sum{display:flex;gap:8px;flex-wrap:wrap}
+.bm-sum div{flex:1 1 90px;background:var(--bg);border-radius:16px;padding:8px 12px}
+.bm-sum b{display:block;font:700 22px var(--display);font-variant-numeric:tabular-nums}
+.bm-sum span{font-size:12px;color:var(--muted)}
+</style>
+<main id="view-benchmark" role="tabpanel" aria-labelledby="tab-benchmark" style="display:flex;flex-direction:column;gap:14px" hidden>
+<section class="card bm-intro">
+  <h2>Benchmark Voltaic · Aimlabs S3 <small id="bmTier"></small></h2>
+  <p>Misura i progressi una volta a settimana, nelle stesse condizioni: dopo il riscaldamento, a mente fresca, mai a fine sessione.</p>
+  <div class="launch"><a class="open-al" id="bmPlay" target="_blank" rel="noopener">Apri playlist benchmark in Aimlabs</a></div>
+  <div class="bm-sum">
+    <div><b id="sumPlayed">0/18</b><span>scenari con punteggio</span></div>
+    <div><b id="sumTop">–</b><span>rank più alto raggiunto</span></div>
+    <div><b id="sumLow">–</b><span>categoria più debole</span></div>
+  </div>
+  <p class="muted">Il rank complessivo Voltaic si calcola con il sistema Energy: per vederlo inserisci i punteggi sul sito, <a class="plain" href="https://voltaic.gg/benchmarks/aimlabs_s3" target="_blank" rel="noopener">voltaic.gg/benchmarks</a>. Qui vedi il rank di ogni singolo scenario.</p>
+</section>
+<section class="card">
+  <h2>Soglie e punteggi</h2>
+  <div class="tbl-wrap">
+    <table class="bm" aria-label="Soglie dei rank per scenario">
+      <thead><tr id="bmHead"></tr></thead>
+      <tbody id="bmBody"></tbody>
+    </table>
+  </div>
+  <p class="foot" style="text-align:left;margin-top:8px">I punteggi restano salvati in questo browser, separati per livello.</p>
+</section>
+</main>
+
+</div>
+
+<script>
+const AL=(id,src)=>"https://go.aimlab.gg/v1/redirects?link=aimlab://workshop%3Fid%3D"+id+(src?"%26source%3D"+src:"")+"&link=steam://rungameid/714010";
+const SRC="2DE9EC855CDEDDEF";
+const OW={Novice:"2883639839",Intermediate:"2883690498",Advanced:"2883692868"};
+const BENCH={Novice:"3266803489",Intermediate:"3266802818",Advanced:"3266801451"};
+const DAYS=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+const DAYNAMES=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const OW_LIST={
+  Novice:["Regenspheres Novice","Popshot Novice","Rainshot Novice","Angleshot Novice Small","Angleshot Multi Novice","Axishot Multi Novice","Controltrack Blink Novice","Blinktrack Novice","Pilltrack Novice","Axitrack Overwatch Easy","Glidetrack Novice","Dodgeswitch Novice","Multishot Pokeball"],
+  Intermediate:["Regenspheres Med","Popshot","Blinkshot","Adjust Click","Angleshot Med Small","Angleshot Multi Intermediate","Axishot Multi Intermediate","Controltrack Blink Intermediate","Blinktrack Intermediate","Pilltrack Intermediate","Axitrack Overwatch","Glidetrack Intermediate","Dodgeswitch Intermediate","Multishot Pokeball Small"],
+  Advanced:["Regenspheres Advanced","Popshot","Boltshot","Adjust Click","Angleshot Small","Angleshot Multi Small","Surgeshot Multi","Controltrack Blink Advanced","Blinktrack Advanced","Pilltrack Advanced","Axitrack Overwatch Hard","Glidetrack Advanced","Dodgeswitch Advanced","Multishot Pokeball Small"]
+};
+/* Routine focus Voltaic (Benchmark Focused) */
+const FOCUS={
+  static:["Static Clicking",{Novice:"3365666639",Intermediate:"3365667101",Advanced:"3365667587"}],
+  dynamic:["Dynamic Clicking",{Novice:"3365664214",Intermediate:"3365664472",Advanced:"3365664970"}],
+  control:["Control Tracking",{Novice:"3365682472",Intermediate:"3365682720",Advanced:"3365683139"}],
+  precise:["Precise Tracking",{Novice:"3365860343",Intermediate:"3365679593",Advanced:"3365855446"}],
+  reactive:["Reactive Tracking",{Novice:"3365684275",Intermediate:"3365684649",Advanced:"3365865704"}]
+};
+/* Routine eroe Voltaic: due versioni, Balanced (Novice e Intermediate) e Advanced */
+function heroRoutine(title,min,ids,note,balanced,advanced){
+  const v=l=>l==="Advanced"?1:0;
+  return {title,sub:"Aimlabs · routine eroe",time:()=>min+" min",
+    links:l=>[["Routine "+title+" · "+["Balanced","Advanced"][v(l)],AL(ids[v(l)],SRC)]],
+    list:l=>[balanced,advanced][v(l)],
+    note:l=>note+(l==="Novice"?" Voltaic la consiglia da Intermediate in su: se è troppo difficile, fai la routine Overwatch 2.":"")};
+}
+const R={
+  sojourn:heroRoutine("Sojourn",33,["2891741990","2891744423"],"Il railgun è un colpo singolo preciso: negli scenari a click cura la precisione più della velocità.",
+    ["Dodgeswitch Intermediate","Blinktrack Intermediate","Axitrack Overwatch","Lowtrack Intermediate","Hightrack Intermediate","Angleshot Med Small","Popshot","Adjust Click","Dashshot","Blinkshot","Trackshot"],
+    ["Dodgeswitch Advanced","Angleshot Small","Curveshot Advanced","Adjust Click","Dashshot","Boltshot","Blinktrack Advanced","Axitrack Overwatch Hard","Lowtrack Advanced","Hightrack Advanced","Trackshot Advanced"]),
+  ashe:heroRoutine("Ashe",30,["2900769470","2900769684"],"Serve anche agli eroi con proiettili (per esempio Freja): quando il bersaglio si muove, punta un po' davanti.",
+    ["Angleshot Ashe","Curveshot Ashe","Flowshot Ashe","Blinkshot Ashe","Multishot Pokeball Ashe","Angleshot Multi Ashe","Axishot Multi Ashe","Surgeshot Multi Ashe","Hexshot Ashe","Paceshot Ashe"],
+    ["Angleshot Ashe Advanced","Curveshot Ashe Advanced","Flowshot Ashe Advanced","Boltshot Ashe Advanced","Multishot Pokeball Ashe","Angleshot Multi Ashe Adv","Axishot Multi Ashe Adv","Surgeshot Multi Ashe Adv","Hexshot Ashe","Hypershot Ashe"]),
+  soldier:heroRoutine("Soldier 76",33,["2887295436","2887301833"],"Tutto tracking: mano morbida e un movimento fluido, senza scatti.",
+    ["Centering II 180","Steadytrack Intermediate","Glidetrack Intermediate","Controltrack Blink Intermediate","Longtrack Intermediate","Blinktrack Intermediate","Axitrack Overwatch","Lowtrack Intermediate","Hightrack Intermediate","Regenspheres Med","Dodgeswitch Intermediate"],
+    ["Centering II 180","Steadytrack Advanced","Glidetrack Advanced","Controltrack Blink Advanced","Longtrack Advanced","Blinktrack Advanced","Axitrack Overwatch Hard","Lowtrack Advanced","Hightrack Advanced","Regenspheres Advanced","Dodgeswitch Advanced"]),
+  cassidy:heroRoutine("Cassidy",27,["2888743485","2888746615"],"Segui il bersaglio un attimo e clicca solo quando sei sicuro.",
+    ["Multishot Pokeball Small","Angleshot Med Small","Popshot","Adjust Click","Angleshot Multi Small","Axishot Multi Intermediate","Surgeshot Multi","Dashshot","Blinkshot"],
+    ["Multishot Pokeball Small","Angleshot Small","Curveshot Advanced","Adjust Click","Angleshot Multi Small","Curveshot Multi Advanced","Surgeshot Multi","Dashshot","Boltshot"]),
+  widow:heroRoutine("Widowmaker",33,["2894524019","2894525514"],"Flick dritto, meglio corto che lungo, poi una piccola correzione.",
+    ["Angleshot Widow","Curveshot Widow","Flowshot Widow","Blinkshot Widow","Multishot Pokeball Widow","Threeshot Widow Micro","Vibeshot Widow","Hexshot Widow","Skyshot Widow","Paceshot Widow","Peekshot Widow"],
+    ["Angleshot Widow Advanced","Curveshot Widow Advanced","Flowshot Widow Advanced","Boltshot Widow","Multishot Pokeball Widow","Threeshot Widow Micro","Vibeshot Widow","Hexshot Widow","Skyshot Widow Advanced","Hypershot Widow","Peekshot Widow Hard"]),
+  tracer:heroRoutine("Tracer",24,["2889962491","2889964171"],"Reagisci ai cambi di direzione, non prevederli.",
+    ["Close Fast Strafes Invincible","Flicker Plaza Dash Master","180 Blink Track","Teletrack","Angelic Close Fast Strafes","Blinktrack Intermediate","Axitrack Overwatch","Pilltrack Intermediate"],
+    ["Close Fast Strafes Invincible - Thin","Flicker Plaza Dash Grandmaster","180 Blink Track","Teletrack Hard","Angelic Close Fast Strafes","Blinktrack Advanced","Axitrack Overwatch Hard","Pilltrack Advanced"]),
+  sun:{title:"Benchmark o KovaaK's",sub:"giorno leggero",time:()=>"libero",
+    links:l=>[["Benchmark Aimlabs · "+l,AL(BENCH[l])]],
+    list:()=>["Benchmark Voltaic settimanale (segna i punteggi nella scheda Benchmark)","Oppure routine OW su KovaaK's, codice KOVAAKSBOTTINGMIDEGG (scegli metà degli scenari)","Confronta i punteggi con la settimana scorsa"],
+    note:()=>"La routine KovaaK's completa dura circa 100 min: di domenica bastane metà. Se sei stanco, salta e riposa."}
+};
+for(const [k,[name,ids]] of Object.entries(FOCUS)){
+  R[k]={title:name,sub:"Aimlabs · routine focus",time:()=>"~60 min",
+    links:l=>[[name+" · "+l,AL(ids[l],SRC)]],
+    list:()=>["Playlist "+name+" in Aimlabs"],
+    note:()=>"La playlist dura circa 60 min: se hai poco tempo, fanne metà."};
+  R["ow_"+k]={title:"Overwatch 2 + "+name,sub:"Aimlabs · routine generale + routine focus",time:()=>"~40 + 60 min",
+    links:l=>[["Routine Overwatch 2 · "+l,AL(OW[l],SRC)],[name+" · "+l,AL(ids[l],SRC)]],
+    list:l=>OW_LIST[l].concat([name+" (playlist a parte)"]),
+    note:()=>"Novice fino a Oro, Intermediate dal Platino, Advanced dal Master: cambia il livello in alto e i pulsanti si aggiornano. La playlist focus dura circa 60 min: bastane metà."};
+}
+
+/* Mira per eroe: t = fuoco continuo, c = colpo singolo, p = proiettili. Ruoli da overwatch.blizzard.com */
+const HEROES={
+  DPS:{Anran:"p",Ashe:"c",Bastion:"t",Cassidy:"c",Echo:"p",Emre:"t",Freja:"p",Genji:"p",Hanzo:"p",Hudson:"t",Junkrat:"p",Mei:"p",Pharah:"p",Reaper:"c",Shion:"t",Sierra:"t",Sojourn:"t","Soldier 76":"t",Symmetra:"t","Torbjörn":"p",Tracer:"t",Vendetta:"t",Venture:"p",Widowmaker:"c"},
+  Tank:{"D.Mon":"t","D.Va":"t",Domina:"t",Doomfist:"p",Hazard:"p","Junker Queen":"c",Mauga:"t",Orisa:"p",Ramattra:"p",Reinhardt:"t",Roadhog:"p",Sigma:"p",Winston:"t","Wrecking Ball":"t",Zarya:"t"},
+  Support:{Ana:"c",Baptiste:"t",Brigitte:"t",Doctrine:"t",Illari:"c","Jetpack Cat":"p",Juno:"p",Kiriko:"c",Lifeweaver:"p","Lúcio":"p",Mercy:"t",Mizuki:"p",Moira:"t",Sombra:"t",Wuyang:"p",Zenyatta:"p"}
+};
+const MAIN={DPS:"Sojourn",Tank:"D.Va",Support:"Ana"};
+const HERO_ROUTINE={Sojourn:"sojourn",Ashe:"ashe","Soldier 76":"soldier",Cassidy:"cassidy",Widowmaker:"widow",Tracer:"tracer"};
+/* a/b: lun-gio e mar-ven per chi non ha una routine eroe; wed/sat: focus accanto alla routine OW */
+const AIM={
+  t:{name:"Fuoco continuo",a:"control",b:"precise",wed:"precise",sat:"reactive"},
+  c:{name:"Colpo singolo",a:"static",b:"dynamic",wed:"static",sat:"dynamic"},
+  p:{name:"Proiettili",a:"ashe",b:"dynamic",wed:"dynamic",sat:"reactive"}
+};
+// settimana da domenica (0) a sabato (6)
+function planFor(hero,aim){
+  const own=HERO_ROUTINE[hero],t=AIM[aim];
+  const a=own||t.a,b=!own?t.b:own==="ashe"||(aim==="c"&&own!=="sojourn")?"sojourn":"ashe";
+  return ["sun",a,b,"ow_"+t.wed,a,b,"ow_"+t.sat];
+}
+
+/* Benchmark Aimlabs S3: [categoria, sottocategoria, scenario, soglie per livello] */
+const TIERS={Novice:["Iron","Bronze","Silver","Gold"],Intermediate:["Platinum","Diamond","Jade","Master"],Advanced:["Grandmaster","Nova","Astra","Celestial"]};
+const BM=[
+ ["Clicking","Dynamic","Angleshot",[350,475,575,675],[625,700,800,900],[825,950,1100,1275]],
+ ["Clicking","Dynamic","Popshot",[125,175,225,275],[250,325,400,450],[425,525,625,700]],
+ ["Clicking","Static","Quadshot",[675,875,1050,1175],[1200,1300,1400,1475],[1525,1625,1750,1875]],
+ ["Clicking","Static","Wideshot",[650,850,1025,1150],[1175,1300,1375,1450],[1475,1575,1725,1850]],
+ ["Clicking","Linear","Frogshot",[225,300,400,500],[475,575,700,800],[800,925,1025,1125]],
+ ["Clicking","Linear","Floatshot",[200,350,500,600],[575,675,775,850],[825,950,1075,1175]],
+ ["Tracking","Precise","Verttrack",[1900,2225,2550,2775],[2725,2950,3150,3325],[3200,3400,3750,4100]],
+ ["Tracking","Precise","Shifttrack",[2025,2275,2525,2700],[2575,2900,3200,3375],[3225,3450,3750,4000]],
+ ["Tracking","Reactive","Jettrack",[2000,2300,2600,2825],[2700,3000,3275,3475],[3375,3600,3800,4000]],
+ ["Tracking","Reactive","Quaketrack",[2000,2225,2450,2600],[2475,2775,3050,3250],[3100,3325,3550,3800]],
+ ["Tracking","Control","Controltrack",[1300,1625,1950,2175],[2075,2325,2600,2775],[2600,2950,3300,3550]],
+ ["Tracking","Control","Steadytrack",[1600,1925,2275,2500],[2375,2650,2950,3150],[2950,3325,3675,4000]],
+ ["Switching","Speed","Pokeswitch",[2000,2250,2525,2700],[2575,2775,2975,3150],[3050,3200,3350,3475]],
+ ["Switching","Speed","Temposwitch",[1900,2100,2300,2425],[2300,2500,2700,2900],[2775,2975,3175,3400]],
+ ["Switching","Evasive","Boltswitch",[1950,2225,2500,2700],[2575,2725,2900,3050],[2900,3150,3425,3600]],
+ ["Switching","Evasive","Dartswitch",[2050,2325,2625,2825],[2700,2850,2950,3150],[2950,3175,3350,3575]],
+ ["Switching","Stability","Smoothswitch",[1875,2100,2325,2500],[2375,2600,2800,2950],[2800,3000,3250,3475]],
+ ["Switching","Stability","Leapswitch",[1200,1375,1575,1725],[1650,1900,2175,2375],[2275,2500,2725,2875]]
+];
+const LI={Novice:3,Intermediate:4,Advanced:5};
+
+const KEY="aim-checklist-v1";
+const today=()=>new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD locale: toISOString darebbe la data UTC
+const todayStr=today();
+let state={date:todayStr,checks:{},day:new Date().getDay(),notes:"",level:"Novice",scores:{},role:"DPS",hero:"Sojourn"};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){state.notes=s.notes||"";state.level=s.level||"Novice";state.scores=s.scores||{};state.theme=s.theme;if(Object.hasOwn(HEROES[s.role]||{},s.hero)){state.role=s.role;state.hero=s.hero}if(AIM[s.aim])state.aim=s.aim;if(s.date===todayStr){state.checks=s.checks||{};state.day=typeof s.day==="number"?s.day:state.day;}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const currentAim=()=>state.aim||HEROES[state.role][state.hero];
+const plan=()=>planFor(state.hero,currentAim());
+
+/* Id delle spunte routine dal nome dello scenario: la posizione cambia con il livello */
+const rid=(day,s)=>"r"+day+"_"+s.replace(/\W+/g,"-");
+// converte le spunte salvate per posizione (es. r3_13)
+for(const k of Object.keys(state.checks)){const m=/^r([0-6])_(\d+)$/.exec(k);if(!m)continue;const s=R[plan()[m[1]]].list(state.level)[m[2]];if(s)state.checks[rid(m[1],s)]=state.checks[k];delete state.checks[k]}
+console.assert(Object.values(R).every(r=>Object.keys(TIERS).every(l=>new Set(r.list(l).map(s=>rid(0,s))).size===r.list(l).length)),"routine con due scenari dallo stesso id");
+
+/* Giorni */
+const daysEl=document.getElementById("days");
+[1,2,3,4,5,6,0].forEach(i=>{const b=document.createElement("button");b.type="button";b.textContent=DAYS[i];b.dataset.d=i;b.addEventListener("click",()=>{state.day=i;save();renderRoutine();update()});daysEl.appendChild(b)});
+
+function renderRoutine(){
+  const r=R[plan()[state.day]],l=state.level;
+  daysEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.d===state.day)));
+  document.getElementById("routineTime").textContent=r.time(l);
+  document.getElementById("routineHead").innerHTML="<b>"+r.title+"</b> <span>· "+r.sub+"</span>";
+  document.getElementById("routineNote").textContent=r.note(l);
+  document.getElementById("dayLabel").textContent="Routine di "+DAYNAMES[state.day];
+  const lk=document.getElementById("routineLinks");lk.innerHTML="";
+  r.links(l).forEach(([t,h])=>{const a=document.createElement("a");a.className="open-al";a.href=h;a.target="_blank";a.rel="noopener";a.textContent="Apri in Aimlabs: "+t;lk.appendChild(a)});
+  const ul=document.getElementById("routineList");ul.innerHTML="";
+  r.list(l).forEach(s=>{const id=rid(state.day,s);const li=document.createElement("li");
+    li.innerHTML='<label><input type="checkbox" id="'+id+'"><span class="t"><b></b></span></label>';
+    li.querySelector("b").textContent=s;ul.appendChild(li)});
+  bind();
+}
+function bind(){document.querySelectorAll('#view-sessione input[type="checkbox"]').forEach(c=>{c.checked=!!state.checks[c.id];c.onchange=()=>{state.checks[c.id]=c.checked;save();update()}})}
+function update(){
+  const all=[...document.querySelectorAll('#view-sessione input[type="checkbox"]')];const n=all.filter(c=>c.checked).length;
+  document.getElementById("count").textContent=n+" / "+all.length+" fatti";
+  document.getElementById("barFill").style.width=(all.length?n/all.length*100:0)+"%";
+  document.querySelectorAll(".card[data-sec]").forEach(s=>{const cs=[...s.querySelectorAll('input[type="checkbox"]')];s.classList.toggle("done",cs.length>0&&cs.every(c=>c.checked))});
+}
+
+/* Benchmark */
+function rankOf(score,th){let r=-1;th.forEach((t,i)=>{if(score>=t)r=i});return r}
+function renderBench(){
+  const l=state.level,names=TIERS[l],sc=state.scores[l]||{};
+  document.getElementById("bmTier").textContent=l+" · "+names[0]+"–"+names[3];
+  document.getElementById("bmPlay").href=AL(BENCH[l]);
+  document.getElementById("bmHead").innerHTML="<th>Scenario</th>"+names.map(n=>"<th>"+n+"</th>").join("")+"<th>Tuo</th><th>Rank</th>";
+  const body=document.getElementById("bmBody");body.innerHTML="";let cat="";
+  BM.forEach(row=>{
+    if(row[0]!==cat){cat=row[0];const tr=document.createElement("tr");tr.className="cat";tr.innerHTML='<td colspan="7">'+cat+"</td>";body.appendChild(tr)}
+    const th=row[LI[l]],id="s_"+row[2],v=sc[row[2]];
+    const tr=document.createElement("tr");tr.dataset.s=row[2];
+    tr.innerHTML="<td>"+row[2]+'<span class="sub">'+row[1]+"</span></td>"+th.map(t=>"<td>"+t+"</td>").join("")+'<td><input type="number" inputmode="numeric" min="0" id="'+id+'" aria-label="Punteggio '+row[2]+'"></td><td><span class="pill"></span></td>';
+    const inp=tr.querySelector("input");if(v!=null&&v!=="")inp.value=v;
+    inp.addEventListener("input",()=>{state.scores[l]=state.scores[l]||{};if(inp.value==="")delete state.scores[l][row[2]];else state.scores[l][row[2]]=+inp.value;save();paintRow(tr,row);summary()});
+    body.appendChild(tr);paintRow(tr,row);
+  });
+  summary();
+}
+function paintRow(tr,row){
+  const l=state.level,th=row[LI[l]],names=TIERS[l],inp=tr.querySelector("input"),pill=tr.querySelector(".pill"),tds=tr.querySelectorAll("td");
+  const has=inp.value!=="",s=+inp.value,r=has?rankOf(s,th):-2;
+  th.forEach((t,i)=>{tds[i+1].className=has?(s>=t?"hit":"miss"):""});
+  pill.className="pill"+(r>=2?" r2":r>=0?" r1":"");
+  if(!has)pill.textContent="–";
+  else if(r<0)pill.textContent="mancano "+(th[0]-s);
+  else if(r<3)pill.textContent=names[r]+" · −"+(th[r+1]-s);
+  else pill.textContent=names[3];
+}
+function summary(){
+  const l=state.level,sc=state.scores[l]||{},names=TIERS[l];
+  const played=BM.filter(r=>sc[r[2]]!=null);
+  document.getElementById("sumPlayed").textContent=played.length+"/18";
+  let top=-1;played.forEach(r=>{top=Math.max(top,rankOf(sc[r[2]],r[LI[l]]))});
+  document.getElementById("sumTop").textContent=played.length?(top>=0?names[top]:"sotto "+names[0]):"–";
+  const cats={};played.forEach(r=>{const k=r[0]+" "+r[1];const v=rankOf(sc[r[2]],r[LI[l]]);cats[k]=Math.min(cats[k]??9,v)});
+  const ks=Object.keys(cats);let low="–";if(ks.length){low=ks.reduce((a,b)=>cats[b]<cats[a]?b:a).split(" ")[1]}
+  document.getElementById("sumLow").textContent=low;
+}
+
+/* Livello */
+function renderLevel(){document.querySelectorAll("#levelSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===state.level)))}
+document.querySelectorAll("#levelSeg button").forEach(b=>b.addEventListener("click",()=>{state.level=b.dataset.l;save();renderLevel();renderRoutine();update();renderBench()}));
+
+/* Ruolo, eroe e mira: generano il piano della settimana */
+const heroSel=document.getElementById("hero"),aimSel=document.getElementById("aim");
+aimSel.innerHTML=Object.entries(AIM).map(([k,v])=>'<option value="'+k+'">'+v.name+"</option>").join("");
+function renderWho(){
+  document.querySelectorAll("#roleSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.r===state.role)));
+  heroSel.innerHTML=Object.keys(HEROES[state.role]).map(h=>"<option>"+h+"</option>").join("");
+  heroSel.value=state.hero;aimSel.value=currentAim();
+}
+function setWho(role,hero,aim){state.role=role;state.hero=hero;state.aim=aim;save();renderWho();renderRoutine();update()}
+document.querySelectorAll("#roleSeg button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.r!==state.role)setWho(b.dataset.r,MAIN[b.dataset.r])}));
+heroSel.addEventListener("change",()=>setWho(state.role,heroSel.value));
+aimSel.addEventListener("change",()=>setWho(state.role,state.hero,aimSel.value));
+
+/* Schede */
+function showTab(){
+  const bm=location.hash==="#benchmark";
+  document.getElementById("view-sessione").hidden=bm;document.getElementById("view-benchmark").hidden=!bm;
+  document.getElementById("tab-sessione").setAttribute("aria-selected",String(!bm));document.getElementById("tab-benchmark").setAttribute("aria-selected",String(bm));
+  document.getElementById("progressBox").hidden=bm;document.getElementById("reset").hidden=bm;
+}
+document.getElementById("tab-sessione").addEventListener("click",()=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}showTab()});
+document.getElementById("tab-benchmark").addEventListener("click",()=>{location.hash="benchmark";showTab()});
+window.addEventListener("hashchange",showTab);
+
+const notes=document.getElementById("notes");notes.value=state.notes;notes.addEventListener("input",()=>{state.notes=notes.value;save()});
+document.getElementById("reset").addEventListener("click",()=>{state.checks={};state.date=today();state.day=new Date().getDay();save();renderRoutine();update()});
+/* Tema: segue il sistema finché non si sceglie con il pulsante */
+const themeBtn=document.getElementById("theme");
+const isDark=()=>state.theme?state.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+function renderTheme(){if(state.theme)document.documentElement.dataset.theme=state.theme;themeBtn.setAttribute("aria-pressed",String(isDark()))}
+themeBtn.addEventListener("click",()=>{state.theme=isDark()?"light":"dark";save();renderTheme()});
+
+renderTheme();renderLevel();renderWho();renderRoutine();update();renderBench();showTab();
+</script>
+</body>
+</html>
