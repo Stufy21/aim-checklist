@@ -26,7 +26,7 @@ h1,h2{font-family:var(--display);letter-spacing:.02em;text-wrap:balance;margin:0
 .top{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;background:var(--bg);padding:6px 0 10px;z-index:2;border-bottom:1px solid var(--line)}
 .top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 h1{font-size:28px;text-transform:uppercase}
-.btn-ghost{font:600 13px var(--body);border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn-ghost{font:600 13px var(--body);border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none}
 .btn-ghost:hover,.btn-ghost[aria-pressed="true"]{background:var(--accent-soft)}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .tabs,.seg{display:flex;gap:4px;flex-wrap:wrap}
@@ -43,6 +43,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   <div class="top-row">
     <h1>Sessione di aim</h1>
     <div class="actions">
+      <a class="btn-ghost" href="guida-aim-training-voltaic.pdf" target="_blank" rel="noopener">Guida (PDF)</a>
       <button class="btn-ghost" id="theme" type="button" aria-pressed="false">Tema scuro</button>
       <button class="btn-ghost" id="reset" type="button">Nuova sessione</button>
     </div>
